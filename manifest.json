@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "tiedeyez.blotterfx",
+  "name": "Blotter FX",
+  "version": "1.0.0",
+  "author": "Tiedeyez",
+  "license": "MIT",
+  "description": "Companion to the Blotter theme: a blacklight glow that breathes and rolls under every window, and a torn-off blotter grid inside each one (whole squares, faint violet perforations that only show on dark backgrounds). Built on your machine as a small Hyprland plugin plus a Hyprland Lua file; only while the Blotter theme is on, unless you say otherwise. No network.",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

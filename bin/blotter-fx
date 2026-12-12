@@ -1,0 +1,125 @@
+#!/bin/bash
+# Blotter FX setup, run by the Omarchy service (Service.qml). Author: Tiedeyez
+#
+#   blotter-fx on         build the grid plugin if needed, write the Hyprland lua, load, reload
+#   blotter-fx off        switch everything off (the lua stays, disabled), unload the plugin
+#   blotter-fx uninstall  off, then delete the lua, the require line and the build
+#
+# Writes only: ~/.config/hypr/blotter-fx.lua, one require line in
+# ~/.config/hypr/hyprland.lua (backed up once to hyprland.lua.blotter-fx.bak), and
+# the build in ${XDG_CACHE_HOME:-~/.cache}/tiedeyez-blotterfx/. No sudo, no network.
+
+set -o pipefail
+umask 022
+
+DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/tiedeyez-blotterfx
+SO=$CACHE/blotter-fx.so
+HYPR=$HOME/.config/hypr
+LUA=$HYPR/blotter-fx.lua
+MAIN=$HYPR/hyprland.lua
+SHELL_JSON=$HOME/.config/omarchy/shell.json
+REQUIRE='pcall(require, "hypr.blotter-fx")'
+MARK='-- tiedeyez.blotterfx (Omarchy plugin; pcall, so a missing file is a no-op)'
+
+log() { echo "blotter-fx: $*" >&2; }
+notify() { command -v notify-send >/dev/null && notify-send -a "Blotter FX" "$1" "$2"; }
+
+# The plugin's own entry in shell.json: { "id": "tiedeyez.blotterfx", "theme": "blotter", ... }
+setting() {
+  local key=$1 def=$2 v=""
+  if command -v jq >/dev/null && [[ -f $SHELL_JSON && $(stat -c %s "$SHELL_JSON") -lt 4194304 ]]; then
+    v=$(jq -r --arg k "$key" 'first(.plugins[]? | select(.id == "tiedeyez.blotterfx") | .[$k]) // empty | tostring' "$SHELL_JSON" 2>/dev/null)
+  fi
+  [[ -n $v && $v != null ]] && echo "$v" || echo "$def"
+}
+
+luabool() { [[ $1 == false ]] && echo false || echo true; }
+
+build_key() {
+  { cat "$DIR"/src/*.cpp "$DIR"/src/*.hpp "$DIR/Makefile"; hyprctl version -j 2>/dev/null | jq -r '.commit // ""'; } | sha256sum | cut -c1-16
+}
+
+build() {
+  local key
+  key=$(build_key)
+  [[ -f $SO && $(cat "$CACHE/built" 2>/dev/null) == "$key" ]] && return 0
+  for tool in g++ make pkg-config; do
+    command -v $tool >/dev/null || { log "needs $tool to build the grid"; notify "Blotter FX: grid not built" "Install base-devel (g++, make, pkg-config); the glow still works."; return 1; }
+  done
+  pkg-config --exists hyprland || { log "Hyprland headers not found"; notify "Blotter FX: grid not built" "Hyprland's headers are missing; the glow still works."; return 1; }
+  mkdir -p "$CACHE"
+  log "building the grid plugin (about 10 s)"
+  if make -s -C "$DIR" BUILD_DIR="$CACHE" >"$CACHE/build.log" 2>&1; then
+    echo "$key" >"$CACHE/built"
+    return 0
+  fi
+  log "build failed, see $CACHE/build.log"
+  notify "Blotter FX: grid build failed" "See $CACHE/build.log; the glow still works."
+  return 1
+}
+
+# Returns 0 when the file changed.
+write_lua() {
+  local enabled=$1 tmp
+  mkdir -p "$HYPR"
+  tmp=$(mktemp "$HYPR/.blotter-fx.XXXXXX")
+  local theme glow grid dim
+  theme=$(setting theme blotter); [[ $(setting everyTheme false) == true ]] && theme=""
+  theme=${theme//[^a-z0-9._+-]/}
+  glow=$(luabool "$(setting glow true)")
+  grid=$(luabool "$(setting grid true)")
+  dim=$(setting dim 0.08); [[ $dim =~ ^(0(\.[0-9]+)?|1(\.0+)?)$ ]] || dim=0.08
+  sed -e "s|@ENABLED@|$enabled|" -e "s|@THEME@|$theme|" -e "s|@GLOW@|$glow|" -e "s|@GRID@|$grid|" \
+      -e "s|@DIM@|$dim|" -e "s|@SO@|$SO|" "$DIR/blotter-fx.lua.in" >"$tmp"
+  if cmp -s "$tmp" "$LUA"; then rm -f "$tmp"; return 1; fi
+  mv -f "$tmp" "$LUA"
+  return 0
+}
+
+ensure_require() {
+  [[ -f $MAIN ]] || return 0
+  grep -qF "$REQUIRE" "$MAIN" && return 0
+  [[ -f $MAIN.blotter-fx.bak ]] || cp -p "$MAIN" "$MAIN.blotter-fx.bak"
+  printf '\n%s\n%s\n' "$MARK" "$REQUIRE" >>"$MAIN"
+}
+
+remove_require() {
+  [[ -f $MAIN ]] || return 0
+  local tmp
+  tmp=$(mktemp "$HYPR/.hyprland.XXXXXX")
+  grep -vxF -e "$REQUIRE" -e "$MARK" "$MAIN" >"$tmp" && cat "$tmp" >"$MAIN"
+  rm -f "$tmp"
+}
+
+loaded() { hyprctl plugin list 2>/dev/null | grep -q "Plugin blotter-fx by"; }
+
+case "${1:-}" in
+  on)
+    built=0; build && built=1
+    changed=0; write_lua true && changed=1
+    ensure_require
+    if ((built)) && ! loaded && [[ $(setting grid true) != false ]]; then
+      hyprctl plugin load "$SO" >/dev/null 2>&1 || log "could not load $SO"
+    fi
+    ((changed)) && hyprctl reload >/dev/null 2>&1
+    exit 0
+    ;;
+  off)
+    write_lua false && hyprctl reload >/dev/null 2>&1
+    loaded && hyprctl plugin unload "$SO" >/dev/null 2>&1
+    exit 0
+    ;;
+  uninstall)
+    loaded && hyprctl plugin unload "$SO" >/dev/null 2>&1
+    rm -f "$LUA"
+    remove_require
+    rm -rf "$CACHE"
+    hyprctl reload >/dev/null 2>&1
+    exit 0
+    ;;
+  *)
+    echo "usage: blotter-fx on|off|uninstall" >&2
+    exit 2
+    ;;
+esac
