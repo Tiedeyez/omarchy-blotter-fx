@@ -3,7 +3,15 @@
 #
 #   blotter-fx on         build the grid plugin if needed, write the Hyprland lua, load, reload
 #   blotter-fx off        switch everything off (the lua stays, disabled), unload the plugin
-#   blotter-fx uninstall  off, then delete the lua, the require line and the build
+#   blotter-fx uninstall  disable the Omarchy plugin, unload, then delete the lua,
+#                         the require line and the build
+#
+# Runs one at a time (a lock in $XDG_RUNTIME_DIR), so an enable can't race a
+# disable or an uninstall. "on" acts only while the plugin is still enabled in
+# shell.json, checked again after the build; "off" never re-creates a lua an
+# uninstall deleted. The plugin is declared by the generated lua (Hyprland's own
+# config), which loads and unloads it on reload; hyprctl reloads, and unloads a
+# copy loaded some other way (such as by Blotter FX 1.0.0).
 #
 # Writes only: ~/.config/hypr/blotter-fx.lua, one require line in
 # ~/.config/hypr/hyprland.lua (backed up once to hyprland.lua.blotter-fx.bak), and
@@ -22,6 +30,8 @@ SHELL_JSON=$HOME/.config/omarchy/shell.json
 REQUIRE='pcall(require, "hypr.blotter-fx")'
 MARK='-- tiedeyez.blotterfx (Omarchy plugin; pcall, so a missing file is a no-op)'
 
+LOCK=${XDG_RUNTIME_DIR:-$CACHE}/tiedeyez-blotterfx.lock
+
 log() { echo "blotter-fx: $*" >&2; }
 notify() { command -v notify-send >/dev/null && notify-send -a "Blotter FX" "$1" "$2"; }
 
@@ -34,6 +44,23 @@ setting() {
   [[ -n $v && $v != null ]] && echo "$v" || echo "$def"
 }
 
+# Whether the plugin is still enabled: its folder is there and shell.json still
+# lists it. A shell.json caught mid-write is read again; one that can't be read
+# at all (or no jq) counts as enabled, as the service only runs while it is.
+wanted() {
+  [[ -f $DIR/manifest.json ]] || return 1
+  command -v jq >/dev/null && [[ -f $SHELL_JSON ]] || return 0
+  [[ $(stat -c %s "$SHELL_JSON") -lt 4194304 ]] || return 0
+  local rc try
+  for try in 1 2 3; do
+    jq -e 'any(.plugins[]?; .id == "tiedeyez.blotterfx")' "$SHELL_JSON" >/dev/null 2>&1
+    rc=$?
+    ((rc <= 1)) && return $rc
+    sleep 0.2
+  done
+  return 0
+}
+
 luabool() { [[ $1 == false ]] && echo false || echo true; }
 
 build_key() {
@@ -44,16 +71,27 @@ build() {
   local key
   key=$(build_key)
   [[ -f $SO && $(cat "$CACHE/built" 2>/dev/null) == "$key" ]] && return 0
+  # Whatever is there was built for other sources or another Hyprland: never
+  # let the lua load it, even if this build can't run.
+  rm -f "$SO" "$CACHE/built"
   for tool in g++ make pkg-config; do
     command -v $tool >/dev/null || { log "needs $tool to build the grid"; notify "Blotter FX: grid not built" "Install base-devel (g++, make, pkg-config); the glow still works."; return 1; }
   done
   pkg-config --exists hyprland || { log "Hyprland headers not found"; notify "Blotter FX: grid not built" "Hyprland's headers are missing; the glow still works."; return 1; }
   mkdir -p "$CACHE"
   log "building the grid plugin (about 10 s)"
-  if make -s -C "$DIR" BUILD_DIR="$CACHE" >"$CACHE/build.log" 2>&1; then
-    echo "$key" >"$CACHE/built"
+  # A fresh folder and -B, so a new key (say a Hyprland update with the same
+  # sources) always compiles; the .so and its key are published only after a
+  # build that succeeded.
+  local out
+  rm -rf "$CACHE"/build.*/   # left by a run that was stopped mid-build
+  out=$(mktemp -d "$CACHE/build.XXXXXX") || return 1
+  if make -s -B -C "$DIR" BUILD_DIR="$out" >"$CACHE/build.log" 2>&1 && [[ -s $out/blotter-fx.so ]]; then
+    mv -f "$out/blotter-fx.so" "$SO" && echo "$key" >"$out/built" && mv -f "$out/built" "$CACHE/built"
+    rm -rf "$out"
     return 0
   fi
+  rm -rf "$out"
   log "build failed, see $CACHE/build.log"
   notify "Blotter FX: grid build failed" "See $CACHE/build.log; the glow still works."
   return 1
@@ -94,23 +132,44 @@ remove_require() {
 
 loaded() { hyprctl plugin list 2>/dev/null | grep -q "Plugin blotter-fx by"; }
 
+off() {
+  # Only an existing lua is switched off: after an uninstall there is none.
+  [[ -f $LUA ]] && write_lua false && hyprctl reload >/dev/null 2>&1
+  loaded && hyprctl plugin unload "$SO" >/dev/null 2>&1
+  return 0
+}
+
+case "${1:-}" in
+  on|off|uninstall)
+    mkdir -p "$(dirname "$LOCK")"
+    exec 9>"$LOCK"
+    flock -w 180 9 || { log "another blotter-fx run is stuck; not changing anything"; exit 1; }
+    ;;
+esac
+
 case "${1:-}" in
   on)
+    wanted || { off; exit 0; }
     built=0; build && built=1
+    # The build can take a while: still wanted?
+    wanted || { off; exit 0; }
     changed=0; write_lua true && changed=1
     ensure_require
-    if ((built)) && ! loaded && [[ $(setting grid true) != false ]]; then
-      hyprctl plugin load "$SO" >/dev/null 2>&1 || log "could not load $SO"
+    # A reload runs the lua, which declares the grid when it is wanted.
+    if ((changed)) || { ((built)) && [[ $(setting grid true) != false ]] && ! loaded; }; then
+      hyprctl reload >/dev/null 2>&1
     fi
-    ((changed)) && hyprctl reload >/dev/null 2>&1
     exit 0
     ;;
   off)
-    write_lua false && hyprctl reload >/dev/null 2>&1
-    loaded && hyprctl plugin unload "$SO" >/dev/null 2>&1
+    off
     exit 0
     ;;
   uninstall)
+    # Disabled first, so the shell can't switch it back on afterwards.
+    if wanted && command -v omarchy-plugin-disable >/dev/null; then
+      omarchy-plugin-disable tiedeyez.blotterfx >/dev/null 2>&1 || log "could not disable the Omarchy plugin"
+    fi
     loaded && hyprctl plugin unload "$SO" >/dev/null 2>&1
     rm -f "$LUA"
     remove_require

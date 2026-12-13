@@ -18,7 +18,7 @@ omarchy plugin add https://github.com/Tiedeyez/omarchy-blotter-fx --enable
 
 The first enable builds the grid on your machine, about 10 seconds. It needs `g++`, `make` and `pkg-config` (Omarchy's `base-devel`) and Hyprland's headers, which the Omarchy `hyprland` package ships. No sudo. If the build can't run, you get a notification and the glow still works.
 
-`omarchy plugin disable tiedeyez.blotterfx` switches both off. To remove every trace, run `bash ~/.config/omarchy/plugins/tiedeyez.blotterfx/bin/blotter-fx uninstall` before `omarchy plugin remove tiedeyez.blotterfx`.
+`omarchy plugin disable tiedeyez.blotterfx` switches both off. To remove every trace, run `bash ~/.config/omarchy/plugins/tiedeyez.blotterfx/bin/blotter-fx uninstall` (it disables the plugin too) before `omarchy plugin remove tiedeyez.blotterfx`.
 
 After a Hyprland update the grid is rebuilt automatically the next time the shell starts.
 

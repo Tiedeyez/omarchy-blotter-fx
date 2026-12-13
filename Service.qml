@@ -7,7 +7,10 @@ import Quickshell.Io
 // Hyprland itself (a generated lua file and a small compiled plugin); this
 // service only runs bin/blotter-fx: "on" when it starts and whenever its
 // shell.json entry changes, "off" when it stops (plugin disabled or shell
-// restarting). It starts no other processes and touches no network.
+// restarting). It starts no other processes and touches no network. Runs
+// never overlap: bin/blotter-fx takes a lock, and "on" re-reads whether the
+// plugin is still enabled before (and after) it changes anything, so an "on"
+// still in flight when this stops can't outlast the "off" or an uninstall.
 Item {
   id: root
 

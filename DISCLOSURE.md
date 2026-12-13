@@ -12,11 +12,11 @@
 | `~/.config/hypr/hyprland.lua` | on first enable: two lines appended (a comment and `pcall(require, "hypr.blotter-fx")`); a copy of the original is kept once as `hyprland.lua.blotter-fx.bak` |
 | `~/.cache/tiedeyez-blotterfx/` | the compiled `blotter-fx.so`, its build log, and a build key |
 
-`blotter-fx uninstall` removes all three (the require lines, the lua, the cache folder).
+`blotter-fx uninstall` disables the Omarchy plugin, then removes all three (the require lines, the lua, the cache folder). A lock file, `$XDG_RUNTIME_DIR/tiedeyez-blotterfx.lock`, keeps runs one at a time.
 
 **What it reads.** Its own entry in `~/.config/omarchy/shell.json` (ignored over 4 MB); `~/.local/state/omarchy/current/theme.name`; its own source files; Hyprland's version. Nothing else: not your windows' contents, titles or clipboard. The grid's lighten-only blend is done by the GPU while drawing; the plugin never reads window pixels.
 
-**Processes.** The shell runs `bash bin/blotter-fx on` when the plugin starts and when its settings change, and `off` when it stops. The script runs `make`/`g++` (only when the plugin or Hyprland changed), `hyprctl plugin load|unload`, `hyprctl reload`, `jq`, and `notify-send` if the build fails. Inside Hyprland, a Lua timer updates the window-shadow colour about 12 times a second while the glow is on.
+**Processes.** The shell runs `bash bin/blotter-fx on` when the plugin starts and when its settings change, and `off` when it stops, one run at a time; `on` does nothing (switches off instead) once the plugin is no longer enabled in shell.json. The script runs `make`/`g++` (only when the plugin or Hyprland changed, into a fresh folder each time), `hyprctl plugin unload`, `hyprctl reload`, `jq`, and `notify-send` if the build fails. The generated lua declares `blotter-fx.so`, that one path, in Hyprland's own config, so Hyprland loads it and unloads it on the first reload after it is switched off; it grants no program permission to load plugins. Inside Hyprland, a Lua timer updates the window-shadow colour about 12 times a second while the glow is on.
 
 **Network.** None. No telemetry, analytics or update checks. No sudo.
 

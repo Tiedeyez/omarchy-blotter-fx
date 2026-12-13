@@ -19,27 +19,25 @@ end
 
 local on = ENABLED and (THEME == "" or themeName() == THEME)
 
--- The grid is a Hyprland plugin (blotter-fx.so, built on this machine).
-hl.permission({ binary = "/usr/(bin|local/bin)/hyprctl", type = "plugin", mode = "allow" })
-
 local function gridLoaded()
-  if rawget(hl, "get_loaded_plugins") == nil then return false end
+  if type(hl.get_loaded_plugins) ~= "function" then return false end
   for _, p in ipairs(hl.get_loaded_plugins()) do
     if p.name == "blotter-fx" then return true end
   end
   return false
 end
 
--- Load at Hyprland start, not while the config is parsed (the plugin reloads the config).
-if ENABLED and GRID and not _G.__tiedeyez_blotterfx_start then
-  _G.__tiedeyez_blotterfx_start = true
-  hl.on("hyprland.start", function()
-    if gridLoaded() then return end
-    local f = io.open(SO, "r")
-    if not f then return end
+-- The grid is a Hyprland plugin (blotter-fx.so, built on this machine). This
+-- file declares that one module to Hyprland's own config, so no program is
+-- granted permission to load plugins. Hyprland loads it after the config is
+-- read, and unloads it again on the first reload that no longer declares it
+-- (switched off, or this file deleted by an uninstall).
+if ENABLED and GRID then
+  local f = io.open(SO, "r")
+  if f then
     f:close()
     hl.plugin.load(SO)
-  end)
+  end
 end
 
 if gridLoaded() then

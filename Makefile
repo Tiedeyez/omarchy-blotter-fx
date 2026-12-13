@@ -12,7 +12,7 @@ HDR := $(wildcard src/*.hpp)
 
 all: $(SO)
 
-$(SO): $(SRC) $(HDR)
+$(SO): $(SRC) $(HDR) Makefile
 	@mkdir -p $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) $(INCLUDES) $(SRC) -o $@.tmp && mv -f $@.tmp $@
 
