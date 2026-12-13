@@ -3,13 +3,14 @@
 #
 #   blotter-fx on         build the grid plugin if needed, write the Hyprland lua, load, reload
 #   blotter-fx off        switch everything off (the lua stays, disabled), unload the plugin
-#   blotter-fx uninstall  disable the Omarchy plugin, unload, then delete the lua,
-#                         the require line and the build
+#   blotter-fx uninstall  disable the Omarchy plugin and confirm it, unload, then
+#                         delete the lua, the require line and the build (stops
+#                         with nothing removed if the disable can't be confirmed)
 #
 # Runs one at a time (a lock in $XDG_RUNTIME_DIR), so an enable can't race a
-# disable or an uninstall. "on" acts only while the plugin is still enabled in
-# shell.json, checked again after the build; "off" never re-creates a lua an
-# uninstall deleted. The plugin is declared by the generated lua (Hyprland's own
+# disable or an uninstall. "on" acts only once shell.json confirms the plugin is
+# enabled, checked again after the build; if it can't be read, "on" changes
+# nothing. "off" never re-creates a lua an uninstall deleted. The plugin is declared by the generated lua (Hyprland's own
 # config), which loads and unloads it on reload; hyprctl reloads, and unloads a
 # copy loaded some other way (such as by Blotter FX 1.0.0).
 #
@@ -44,13 +45,16 @@ setting() {
   [[ -n $v && $v != null ]] && echo "$v" || echo "$def"
 }
 
-# Whether the plugin is still enabled: its folder is there and shell.json still
-# lists it. A shell.json caught mid-write is read again; one that can't be read
-# at all (or no jq) counts as enabled, as the service only runs while it is.
+# Whether the plugin is enabled: 0 = confirmed enabled (its folder is there and
+# shell.json lists it), 1 = confirmed not enabled (folder gone, no shell.json,
+# or not listed), 2 = can't tell (no jq, shell.json too big or unreadable, even
+# after a few tries in case it was caught mid-write). Nothing is switched on
+# unless the answer is 0.
 wanted() {
   [[ -f $DIR/manifest.json ]] || return 1
-  command -v jq >/dev/null && [[ -f $SHELL_JSON ]] || return 0
-  [[ $(stat -c %s "$SHELL_JSON") -lt 4194304 ]] || return 0
+  [[ -f $SHELL_JSON ]] || return 1
+  command -v jq >/dev/null || return 2
+  [[ $(stat -c %s "$SHELL_JSON" 2>/dev/null || echo 4194304) -lt 4194304 ]] || return 2
   local rc try
   for try in 1 2 3; do
     jq -e 'any(.plugins[]?; .id == "tiedeyez.blotterfx")' "$SHELL_JSON" >/dev/null 2>&1
@@ -58,8 +62,11 @@ wanted() {
     ((rc <= 1)) && return $rc
     sleep 0.2
   done
-  return 0
+  return 2
 }
+
+# wanted's answer as a word, for the case statements below.
+state() { wanted; case $? in 0) echo on ;; 1) echo off ;; *) echo unknown ;; esac; }
 
 luabool() { [[ $1 == false ]] && echo false || echo true; }
 
@@ -149,10 +156,18 @@ esac
 
 case "${1:-}" in
   on)
-    wanted || { off; exit 0; }
+    # Switched on only once shell.json confirms the plugin is enabled; when it
+    # can't be read, nothing changes (the service runs "on" again when it does).
+    case $(state) in
+      off) off; exit 0 ;;
+      unknown) log "can't confirm the plugin is enabled (shell.json unreadable or no jq); not switching on"; exit 0 ;;
+    esac
     built=0; build && built=1
-    # The build can take a while: still wanted?
-    wanted || { off; exit 0; }
+    # The build can take a while: still enabled?
+    case $(state) in
+      off) off; exit 0 ;;
+      unknown) log "can't confirm the plugin is still enabled; not switching on"; exit 0 ;;
+    esac
     changed=0; write_lua true && changed=1
     ensure_require
     # A reload runs the lua, which declares the grid when it is wanted.
@@ -166,10 +181,20 @@ case "${1:-}" in
     exit 0
     ;;
   uninstall)
-    # Disabled first, so the shell can't switch it back on afterwards.
-    if wanted && command -v omarchy-plugin-disable >/dev/null; then
-      omarchy-plugin-disable tiedeyez.blotterfx >/dev/null 2>&1 || log "could not disable the Omarchy plugin"
+    # The plugin must be confirmed disabled before anything is removed, so no
+    # later "on" can find it enabled and write the lua again. Nothing is removed
+    # when that can't be confirmed.
+    s=$(state)
+    if [[ $s == on ]]; then
+      command -v omarchy-plugin-disable >/dev/null ||
+        { log "omarchy-plugin-disable not found; run 'omarchy plugin disable tiedeyez.blotterfx', then uninstall again. Nothing removed."; exit 1; }
+      omarchy-plugin-disable tiedeyez.blotterfx >/dev/null 2>&1 ||
+        { log "could not disable the Omarchy plugin (is the shell running?); run 'omarchy plugin disable tiedeyez.blotterfx', then uninstall again. Nothing removed."; exit 1; }
+      # The shell saves shell.json just after it answers.
+      for _ in $(seq 1 25); do s=$(state); [[ $s == on ]] || break; sleep 0.2; done
     fi
+    [[ $s == off ]] ||
+      { log "can't confirm the plugin is disabled in shell.json; run 'omarchy plugin disable tiedeyez.blotterfx', then uninstall again. Nothing removed."; exit 1; }
     loaded && hyprctl plugin unload "$SO" >/dev/null 2>&1
     rm -f "$LUA"
     remove_require
