@@ -1,0 +1,67 @@
+# Accent and UI colors
+accent = "#8a8fe2"
+active_border_color = "#d2d4f6"
+
+# Cursor colors
+cursor = "#ede0f9"
+
+# Primary colors
+foreground = "#ede0f9"
+background = "#020202"
+
+# Selection colors
+selection_foreground = "#ede0f9"
+selection_background = "#2a2b4a"
+
+# Normal colors (ANSI 0-7)
+color0 = "#020202"
+color1 = "#fc0780"
+color2 = "#45a8f1"
+color3 = "#f4b74a"
+color4 = "#8a8fe2"
+color5 = "#dd77ee"
+color6 = "#3c7ae2"
+color7 = "#ede0f9"
+
+# Bright colors (ANSI 8-15)
+color8 = "#595a70"
+color9 = "#fc6b81"
+color10 = "#96d1fc"
+color11 = "#ffae8a"
+color12 = "#d2d4f6"
+color13 = "#f3c6fb"
+color14 = "#88b0f4"
+color15 = "#ffffff"
+
+# Omarchy 4 semantic palette roles. Keep these aligned with color0-color15.
+mode = "dark"
+bg = "#020202"
+dark_bg = "#010102"
+darker_bg = "#010101"
+lighter_bg = "#12121a"
+dark_background = "#010102"
+darker_background = "#010101"
+lighter_background = "#12121a"
+selection = "#2a2b4a"
+muted = "#595a70"
+dark_fg = "#747590"
+fg = "#ede0f9"
+light_fg = "#f6edfc"
+bright_fg = "#ffffff"
+dark_foreground = "#747590"
+light_foreground = "#f6edfc"
+bright_foreground = "#ffffff"
+red = "#fc0780"
+green = "#45a8f1"
+yellow = "#f4b74a"
+blue = "#8a8fe2"
+magenta = "#dd77ee"
+cyan = "#3c7ae2"
+orange = "#fa7033"
+brown = "#7d381a"
+bright_red = "#fc6b81"
+bright_green = "#96d1fc"
+bright_yellow = "#ffae8a"
+bright_blue = "#d2d4f6"
+bright_magenta = "#f3c6fb"
+bright_cyan = "#88b0f4"

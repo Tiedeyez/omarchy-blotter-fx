@@ -1,0 +1,165 @@
+# BLACKLIGHT SHELL
+# Smoked ultraviolet glass, fluorescent edge light, and restrained neon state.
+
+[bar]
+background       = "#020202"
+background-alpha = 0.82
+text             = "#ede0f9"
+active           = "#fc0780"
+scale-with-font  = true
+size-horizontal  = 28
+size-vertical    = 30
+
+[hyprland]
+# A rotating UV spectrum shared by every major shell surface.
+active-border            = "rgba(8a8fe2ff) rgba(3c7ae2ff) rgba(dd77eeff) rgba(fa7033ff) rgba(8a8fe2ff) 115deg"
+active-border-foreground = "rgba(d2d4f6ff) rgba(88b0f4ff) rgba(f3c6fbff) rgba(ffae8aff) rgba(d2d4f6ff) 115deg"
+active-border-width      = 2
+
+[controls]
+# Idle chrome nearly disappears; interaction brings the fluorescence forward.
+normal-color        = "#747590"
+normal-fill-alpha   = 0.035
+normal-border       = "#747590"
+normal-border-width = 1
+normal-border-alpha = 0.22
+
+hover-cursor-color        = "#88b0f4"
+hover-cursor-fill-alpha   = 0.10
+hover-cursor-border       = "rgba(3c7ae2ff) rgba(8a8fe2ff) rgba(dd77eeff) 90deg"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.72
+
+focus-color        = "#d2d4f6"
+focus-fill-alpha   = 0.13
+focus-border       = "hyprland.active-border-foreground"
+focus-border-width = 1
+focus-border-alpha = 0.96
+
+selected-color        = "#dd77ee"
+selected-fill-alpha   = 0.18
+selected-border       = "#dd77ee"
+selected-border-width = 0
+selected-border-alpha = 0.88
+
+pressed-color        = "#fc0780"
+pressed-fill-alpha   = 0.24
+selection-color      = "#8a8fe2"
+selection-fill-alpha = 0.38
+
+[spacing]
+# Compact, but not cramped: a clean instrument-panel cadence.
+scale           = 0.96
+scale-with-font = true
+control-gap     = 7
+row-gap         = 6
+panel-gap       = 12
+panel-padding   = 16
+popup-padding   = 13
+
+[font]
+base-size = 12
+caption   = 10
+body-small = 11
+body      = 12
+subtitle  = 13
+title     = 15
+heading   = 17
+display   = 25
+icon      = 14
+icon-large = 19
+
+[popups]
+background       = "#020202"
+background-alpha = 0.92
+text             = "#ede0f9"
+border           = "hyprland.active-border"
+border-alpha     = 0.92
+border-width     = 2
+
+[tooltip]
+background       = "#020202"
+background-alpha = 0.96
+text             = "#f6edfc"
+border           = "hyprland.active-border-foreground"
+border-alpha     = 0.66
+border-width     = 1
+
+[notifications]
+background       = "#020202"
+background-alpha = 0.94
+text             = "#ede0f9"
+border           = "hyprland.active-border"
+border-alpha     = 0.96
+border-width     = 2
+countdown        = "#fc0780"
+
+[launcher]
+# Deep scrim + translucent card lets the wallpaper glow around the edges.
+background                = "#020202"
+background-alpha          = 0.90
+text                      = "#747590"
+border                    = "hyprland.active-border"
+border-alpha              = 0.96
+border-width              = 2
+scrim                     = "#020202"
+scrim-alpha               = 0.74
+selected-background       = "#8a8fe2"
+selected-background-alpha = 0.18
+selected-text             = "#ffffff"
+selected-border           = "hyprland.active-border-foreground"
+selected-border-alpha     = 0.94
+selected-border-width     = "0 0 1 0"
+
+[menu]
+background                = "#020202"
+background-alpha          = 0.93
+text                      = "#747590"
+border                    = "hyprland.active-border"
+border-alpha              = 0.90
+border-width              = 2
+scrim                     = "#020202"
+scrim-alpha               = 0.68
+selected-background       = "#dd77ee"
+selected-background-alpha = 0.14
+selected-text             = "#ffffff"
+selected-border           = "#dd77ee"
+selected-border-alpha     = 0.88
+selected-border-width     = "0 0 1 0"
+
+[polkit]
+background       = "#020202"
+background-alpha = 0.97
+text             = "#f6edfc"
+text-error       = "#fc0780"
+border           = "hyprland.active-border"
+border-error     = "#fc0780"
+border-alpha     = 1.0
+border-width     = 2
+scrim            = "#020202"
+scrim-alpha      = 0.82
+accent           = "#8a8fe2"
+
+[lock]
+# Quiet when idle, electric while typing, hot pink on failure.
+background       = "#020202"
+background-alpha = 0.76
+text             = "#f6edfc"
+placeholder      = "#747590"
+text-error       = "#fc0780"
+border           = "#747590"
+border-active    = "hyprland.active-border-foreground"
+border-error     = "#fc0780"
+border-alpha     = 0.94
+border-width     = 2
+selection        = "#8a8fe2"
+selection-alpha  = 0.48
+
+[image-picker]
+scrim                   = "#020202"
+scrim-alpha             = 0.72
+text                    = "#ffffff"
+selected-border         = "#dd77ee"
+selected-border-alpha   = 1.0
+unselected-border       = "#747590"
+unselected-border-alpha = 0.46

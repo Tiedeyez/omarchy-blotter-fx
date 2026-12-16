@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 — 2026-12-16
+
+The Blotter wallpaper now comes with the plugin. `theme/blotter/` is a lighter copy of the Blotter theme (about 9 MB): Blacklight's colours and styling, the animated wallpaper as a 1080p loop, and a 1080p still. Copy it into your themes folder with one line (see Install); the full theme with the 4K and ultrawide loops is still at Tiedeyez/omarchy-blotter-theme. Adds `preview.gif` for the marketplace card. No change to the glow or the grid.
+
 ## 1.0.2 — 2026-12-12
 
 Marketplace review fix. `uninstall` now removes anything only after the Omarchy plugin is confirmed disabled in shell.json; if the disable command is missing or fails, or shell.json can't confirm it, it stops with nothing removed and exits non-zero. `on` now switches anything on only once shell.json confirms the plugin is enabled: no shell.json means not enabled, and an unreadable one (or no `jq`) leaves everything as it is.

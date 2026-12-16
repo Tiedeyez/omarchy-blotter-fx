@@ -1,0 +1,36 @@
+system: "base24"
+name: "Blacklight"
+slug: "blacklight"
+author: "OldJobobo"
+variant: "dark"
+
+palette:
+  # --- lightless room / ultraviolet ramp ---
+  base00: "#020202" # Blacklight Canvas - default background
+  base01: "#12121A" # Carbon Stage      - lighter background
+  base02: "#2A2B4A" # UV Wash           - selection background
+  base03: "#595A70" # UV Charcoal       - comments / muted text
+  base04: "#747590" # Faded Violet      - dark foreground
+  base05: "#EDE0F9" # Fluorescent Paper - default foreground
+  base06: "#F6EDFC" # Soft Phosphor     - light foreground
+  base07: "#FFFFFF" # White Flash       - brightest foreground
+
+  # --- fluorescent paint accents ---
+  base08: "#FC0780" # Laser Pink        - red / error
+  base09: "#FA7033" # Heat Orange       - orange / warning
+  base0A: "#F4B74A" # Amber Flare       - yellow
+  base0B: "#45A8F1" # Electric Aqua     - green
+  base0C: "#3C7AE2" # Cobalt Beam       - cyan
+  base0D: "#8A8FE2" # Ultraviolet       - blue
+  base0E: "#DD77EE" # Orchid Neon       - purple
+  base0F: "#7D381A" # Burnt Copper      - brown / special
+
+  # --- base24 extension ---
+  base10: "#010102" # Deep Carbon       - darker background
+  base11: "#010101" # Lightless Pit     - darkest background
+  base12: "#FC6B81" # Hot Pink Film     - bright red
+  base13: "#FFAE8A" # Peach Radiance    - bright orange / yellow
+  base14: "#96D1FC" # Ion Blue          - bright green
+  base15: "#88B0F4" # Arc Light         - bright cyan
+  base16: "#D2D4F6" # Lavender Flash    - bright blue
+  base17: "#F3C6FB" # Neon Bloom        - bright purple
