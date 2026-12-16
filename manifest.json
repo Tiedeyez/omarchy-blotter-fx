@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "tiedeyez.blotterfx",
-  "name": "Blotter FX",
-  "version": "1.1.0",
+  "name": "Blotter",
+  "version": "1.1.1",
   "author": "Tiedeyez",
   "license": "MIT",
   "description": "A blacklight glow that breathes and rolls under every window, and a torn-off blotter grid inside each one (whole squares, faint violet perforations that only show on dark backgrounds). Built on your machine as a small Hyprland plugin plus a Hyprland Lua file; only while the Blotter theme is on, unless you say otherwise. Includes a lighter copy of the Blotter theme with its animated wallpaper. No network.",

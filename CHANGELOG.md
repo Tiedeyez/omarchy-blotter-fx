@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 — 2026-12-16
+
+Renamed from Blotter FX to Blotter on the marketplace, now that it carries the wallpaper too. The plugin ID (`tiedeyez.blotterfx`), the repository and every command stay the same.
+
 ## 1.1.0 — 2026-12-16
 
 The Blotter wallpaper now comes with the plugin. `theme/blotter/` is a lighter copy of the Blotter theme (about 9 MB): Blacklight's colours and styling, the animated wallpaper as a 1080p loop, and a 1080p still. Copy it into your themes folder with one line (see Install); the full theme with the 4K and ultrawide loops is still at Tiedeyez/omarchy-blotter-theme. Adds `preview.gif` for the marketplace card. No change to the glow or the grid.

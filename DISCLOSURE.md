@@ -1,4 +1,4 @@
-# Disclosure: what Blotter FX does on your machine
+# Disclosure: what Blotter does on your machine
 
 **What it is and what runs it.** Three parts. A shell plugin (`Service.qml`) that runs inside Omarchy's shell; a setup script (`bin/blotter-fx`) it runs; and a Hyprland plugin (`src/`, C++) that the script compiles and loads **into Hyprland itself**. Omarchy plugins are not sandboxed, and a Hyprland plugin runs inside the compositor with full access to it: a bug in it can crash Hyprland and close every window. That is the uncomfortable line. The C++ is about 250 lines; read it before you enable this if that matters to you.
 

@@ -1,8 +1,8 @@
-# Blotter FX
+# Blotter
 
 The companion to the [Blotter](https://github.com/Tiedeyez/omarchy-blotter-theme) theme for [Omarchy](https://omarchy.org). Every window becomes a scrap torn off the blotter sheet, lit from underneath by the blacklight.
 
-![Blotter FX](preview.png)
+![Blotter](preview.png)
 
 - **Blacklight glow.** A violet glow spills evenly out from under every window. It breathes on an 8-second cycle, the focused window and the rest breathe half a breath apart so the light rolls between them, and the hue drifts violet, orchid, blue-violet. Unfocused windows sit a touch darker.
 - **Torn-off grid.** Each window carries its own faint grid of dashed perforations, whole squares only: the square size stretches a little per window so the grid starts and ends on the window's edges. The lines only show where the window is darker than them, so terminal and app backgrounds get the paper and text and images stay clean. Fullscreen windows are left alone.
